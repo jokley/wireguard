@@ -1,0 +1,47 @@
+name: infra-paseo
+services:
+  paseo:
+    build:
+      context: .
+      args:
+        PASEO_TAG: ${PASEO_TAG:-latest}
+    platform: linux/arm64
+    restart: "no"
+    cpus: 1.0
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 256
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PASEO_RELAY_ENABLED: "false"
+      PASEO_WEB_UI_ENABLED: "false"
+      PASEO_LISTEN: "0.0.0.0:6767"
+      OPS_IP: ${OPS_IP:?Choose unused ops-net address}
+      CLIENTS: ${CLIENTS:?Set PC and phone VPN IPs}
+      PIS: ${PIS:?Set permitted SSH targets}
+    secrets: [password]
+    volumes:
+      - home:/home/paseo
+      - workspace:/workspace
+    networks:
+      ops-net:
+        ipv4_address: ${OPS_IP}
+      dev-net:
+        gw_priority: -1
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
+networks:
+  ops-net:
+    external: true
+  dev-net:
+    external: true
+volumes:
+  home: {}
+  workspace: {}
+secrets:
+  password:
+    file: /etc/infra-paseo/password
