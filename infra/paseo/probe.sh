@@ -12,4 +12,6 @@ with urllib.request.urlopen('http://incoming-test-nginx:8080/',timeout=5) as r:
     assert r.status==200 and b'<html' in r.read(4096).lower()
 PY
 codex --version
+claude --version
+opencode --version
 PROBE

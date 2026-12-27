@@ -12,7 +12,7 @@ Docker-Admins können alle darin enthaltenen Zugangsdaten lesen.
    und dauerhaft reservierbar sein. CLIENTS enthält PC und Smartphone,
    PIS nur freigegebene DEV-Pis, jeweils einzelne 100.64.0.x mit einem
    Leerzeichen als Trenner. Keine Netzbereiche. Für Wiederholbarkeit
-   PASEO_TAG auf getestetes stabiles Tag mit ARM64-Manifest setzen.
+   PASEO_TAG auf 0.22.4 belassen. ARM64-Manifest geprüft (161 MiB komprimiert ohne Zusatztools).
 2. Vor Pull oder Build ./preflight.sh auf dem Zielhost ausführen.
    Die 8 GiB freie Platte und 1,5 GiB MemAvailable sind Pilot-Schwellen,
    keine Verbrauchsgarantie. Bei separatem containerd-Speicher dort ebenfalls
@@ -51,7 +51,7 @@ Bei neu vergebener TEST-Nginx-IP Paseo neu starten und erneut prüfen.
 Bei mangelnder Kernelunterstützung für nftables bleibt der Start gesperrt.
 
     docker compose exec -u paseo paseo codex login --device-auth
-    docker compose exec -u paseo paseo gh auth login
+    docker compose exec -u paseo paseo gh auth login --web --git-protocol https
     docker compose exec -u paseo paseo gh auth setup-git
     docker compose exec -u paseo paseo bash
 
@@ -61,7 +61,7 @@ Je Pi eigenen Ed25519-Schlüssel unter ~/.ssh mit Modus 0600, IdentityFile
 und IdentitiesOnly yes konfigurieren. Host-Fingerprints unabhängig prüfen.
 Nur DEV-Benutzer freigeben, danach ssh mit BatchMode und StrictHostKeyChecking
 testen. Das Prüfskript prüft Route und SSH-Banner, keine Anmeldung.
-Claude Code und OpenCode später über Erweiterung des Dockerfiles.
+Claude Code und OpenCode sind installiert. Anmeldung erst bei Bedarf.
 
 TEST intern über http://incoming-test-nginx:8080/ erreichbar. Keine DB-,
 Backup- oder direkten Backend-Freigaben. Geschützte API über bestehende
@@ -80,3 +80,27 @@ Zugangsdaten. Nur vertrauenswürdige Projekte ausführen.
 Für erneuten Start nach Freigabe und Kapazitätsprüfung wieder up wie oben.
 Für vollständigen Container-Rückbau nur hier docker compose down ohne -v.
 Volumes bleiben bestehen. Keine Prune-Befehle. Edge-Fix unabhängig behalten.
+
+## Nur ein aktiver Auftrag
+
+Nur einen Chat aktiv halten, zuerst ausschließlich Codex anmelden. Keine
+parallelen Tasks, Subagenten oder Automationen. Der PATH-Wrapper serialisiert
+CLI-Starts über flock (Exit 75 bei Belegung). Versionsabfragen bleiben möglich.
+Ein noch offener Provider-Server kann die Sperre halten. Vor Anbieterwechsel
+Sitzung beenden und bei Bedarf nur Paseo neu starten. Mehrere Aufgaben in
+demselben Serverprozess oder direkte Binärpfade sind damit nicht blockiert.
+Keine Garantie für ein globales Sitzungslimit. Kein externer Agentendienst nötig.
+Bei Exit 137 zuerst OOMKilled und Kernel-Logs prüfen, keine automatische
+Limiterhöhung. Messwerte im Leerlauf und während eines einzelnen Auftrags
+mit docker stats --no-stream und docker system df protokollieren.
+
+Windows Desktop und iOS/Android über manuelle direkte Verbindung zur
+OPS_IP:6767 mit Passwort. Kein Pairing über Relay. SSH für Pis, nicht als
+Mobiltransport. Home Assistant zunächst per Git oder freigegebenem SSH-Ziel.
+[Offizielle Clients](https://paseo.sh/docs/installation) und Provider
+[Codex](https://paseo.sh/docs/providers/codex),
+[Claude](https://paseo.sh/docs/providers/claude-code),
+[OpenCode](https://paseo.sh/docs/providers/opencode).
+Weitere CLIs ins Dockerfile aufnehmen und ggf. in den Wrapper eintragen.
+
+Siehe [WebSSH](WEBSSH.md) und [Migration](MIGRATION.md).

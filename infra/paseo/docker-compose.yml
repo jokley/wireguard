@@ -4,7 +4,7 @@ services:
     build:
       context: .
       args:
-        PASEO_TAG: ${PASEO_TAG:-latest}
+        PASEO_TAG: ${PASEO_TAG:-0.22.4}
     platform: linux/arm64
     restart: "no"
     cpus: 1.0
@@ -16,6 +16,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     environment:
       PASEO_RELAY_ENABLED: "false"
+      PASEO_GIT_MAX_PROCESS_CONCURRENCY: "1"
       PASEO_WEB_UI_ENABLED: "false"
       PASEO_LISTEN: "0.0.0.0:6767"
       OPS_IP: ${OPS_IP:?Choose unused ops-net address}
