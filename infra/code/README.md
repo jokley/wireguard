@@ -350,3 +350,19 @@ Runtime-Rollback. Bei einem späteren Test wird ausschließlich der neue
 Code-Stack entfernt; externe Netze, wg-easy, der produktive Root-Stack und die
 Projekt-Repositories bleiben unangetastet. Vor einem Rückbau ist neu entstandener
 State kontrolliert zu sichern oder bewusst zu verwerfen.
+
+## Unabhängiger Betrieb
+
+Im Verzeichnis infra/code für bestehende Container `docker compose start code-server`
+bzw. `docker compose stop code-server`. Beim Erstellen benötigt die Basis kein
+TEST-Volume. Für das lokale Incoming-Backend ist der gemeinsame Restore-Lock
+weiterhin Pflicht. In diesem Fall vor einer Neuerstellung das bestehende Volume
+prüfen und immer beide Dateien verwenden:
+
+```sh
+docker volume inspect incoming-test-postgres-backups >/dev/null &&
+docker compose -f docker-compose.yml -f docker-compose.incoming.yml up -d code-server
+```
+
+Ohne diesen Read-only-Mount unter /backups kein lokales Incoming-Backend
+starten. Der separate Incoming-TEST-Stack braucht diesen Code-Server nicht.

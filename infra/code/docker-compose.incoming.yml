@@ -1,0 +1,12 @@
+services:
+  code-server:
+    volumes:
+      - type: volume
+        source: incoming-test-postgres-backups
+        target: /backups
+        read_only: true
+
+volumes:
+  incoming-test-postgres-backups:
+    external: true
+    name: incoming-test-postgres-backups

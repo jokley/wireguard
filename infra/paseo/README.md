@@ -47,7 +47,7 @@ Namespace. gosu startet das offizielle Entrypoint-Skript als paseo.
 Kein Host-Port, kein Relay, keine Web-UI. Native Apps mit OPS_IP:6767
 und Passwort verbinden. Falsches Passwort, fremden Peer und Verbindung
 ohne VPN negativ testen. Ohne Authelia-Redirect Zugriff auf TEST prüfen.
-Bei neu vergebener TEST-Nginx-IP Paseo neu starten und erneut prüfen.
+Bei späterem TEST-Start siehe unten.
 Bei mangelnder Kernelunterstützung für nftables bleibt der Start gesperrt.
 
     docker compose exec -u paseo paseo codex login --device-auth
@@ -63,7 +63,7 @@ Nur DEV-Benutzer freigeben, danach ssh mit BatchMode und StrictHostKeyChecking
 testen. Das Prüfskript prüft Route und SSH-Banner, keine Anmeldung.
 Claude Code und OpenCode sind installiert. Anmeldung erst bei Bedarf.
 
-TEST intern über http://incoming-test-nginx:8080/ erreichbar. Keine DB-,
+Bei laufendem TEST intern über http://incoming-test-nginx:8080/ erreichbar. Keine DB-,
 Backup- oder direkten Backend-Freigaben. Geschützte API über bestehende
 TEST-URL mit normaler Anmeldung testen. Keine Edge-Secrets kopieren.
 Öffentliches HTTP(S) bleibt für GitHub, Pakete und Agenten offen, damit
@@ -104,3 +104,30 @@ Mobiltransport. Home Assistant zunächst per Git oder freigegebenem SSH-Ziel.
 Weitere CLIs ins Dockerfile aufnehmen und ggf. in den Wrapper eintragen.
 
 Siehe [WebSSH](WEBSSH.md) und [Migration](MIGRATION.md).
+
+## Einzelbetrieb nach Einrichtung
+
+Im eingerichteten Paseo-Verzeichnis (WebSSH-Installation unter
+/etc/infra-paseo/stack) mit `docker compose start paseo` starten und mit
+`docker compose stop paseo` stoppen. Der Wechsel zu Code ist optional.
+[Code-Server](../code/README.md) und [Incoming TEST](https://github.com/jokley/incoming/pull/539)
+werden in ihren eigenen Compose-Projekten bedient. Gemeinsame externe Netze
+bestehen lassen. Keine dieser Aktionen erfordert einen Edge-Reload.
+
+Paseo startet auch bei fehlendem TEST-DNS. Die interne Freigabe bleibt
+dann leer. Vor einem geplanten TEST-Stopp bei laufendem Paseo die alte
+Adresse entfernen, damit sie bei Wiedervergabe nicht freigegeben bleibt:
+
+```sh
+docker compose exec -T -u root paseo nft flush set inet paseo test_targets
+```
+
+Wenn TEST später startet oder die IP wechselt, bei Bedarf im Paseo-Verzeichnis:
+
+```sh
+docker compose exec -T -u root paseo /usr/local/bin/paseo-network --refresh-test
+./probe.sh --test
+```
+
+Das aktualisiert nur die Freigabe im Container. Die normale Probe ohne
+--test benötigt kein Incoming. Keine automatische Überwachung.
