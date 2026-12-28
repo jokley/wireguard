@@ -44,7 +44,7 @@ Danach erneut ./preflight.sh und erst bei ausreichender Reserve:
 Bei Fehler sofort wie unten zurückschalten. Keine Automatik nach Reboot.
 Das Image startet als root nur für die Route und nftables im eigenen
 Namespace. gosu startet das offizielle Entrypoint-Skript als paseo.
-Kein Host-Port, kein Relay, keine Web-UI. Native Apps mit OPS_IP:6767
+Kein Host-Port und kein Relay. Die integrierte Web-UI ist für den getrennt freizugebenden HTTPS-Edge-Weg aktiviert. Native Apps über private Verbindung mit OPS_IP:6767
 und Passwort verbinden. Falsches Passwort, fremden Peer und Verbindung
 ohne VPN negativ testen. Ohne Authelia-Redirect Zugriff auf TEST prüfen.
 Bei späterem TEST-Start siehe unten.
