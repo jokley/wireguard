@@ -81,10 +81,14 @@ eingebauten Standard-Hooks vollständig; sie ergänzen sie nicht. Deshalb enthä
 die Compose-Datei jeweils die komplette produktive Regelliste und nicht nur die
 neue ops-net-Regel.
 
-Vollständig übernommene produktive PostUp-Regeln:
+Je nach Reihenfolge der beiden Docker-Netze läuft der Internetverkehr über
+`eth0` oder `eth1`. Das iptables-Präfix `eth+` erfasst beide Ausgänge, lässt
+`wg0` aber aus. So bleibt der Verkehr zwischen Peers von dieser NAT-Regel unberührt.
+
+PostUp-Regeln für das WireGuard-Netz:
 
 ```text
-iptables -t nat -A POSTROUTING -s 100.64.0.0/24 -o eth0 -j MASQUERADE;
+iptables -t nat -A POSTROUTING -s 100.64.0.0/24 -o eth+ -j MASQUERADE;
 iptables -A INPUT -p udp -m udp --dport 51820 -j ACCEPT;
 iptables -A FORWARD -i wg0 -j ACCEPT;
 iptables -A FORWARD -o wg0 -j ACCEPT;
