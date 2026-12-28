@@ -1,8 +1,9 @@
 #!/bin/sh
-# Serialize normal CLI starts. Leave discovery probes available.
+# Serialize normal CLI starts per provider. Leave discovery probes available.
 set -eu
-real="/usr/local/bin/${0##*/}"
+name="${0##*/}"
+real="/usr/local/bin/$name"
 case "${1:-}" in
   --version|-V|--help|-h) exec "$real" "$@" ;;
 esac
-exec flock -n -E 75 -F /tmp/paseo-agent.lock "$real" "$@"
+exec flock -n -E 75 -F "/tmp/paseo-agent-$name.lock" "$real" "$@"

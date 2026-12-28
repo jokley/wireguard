@@ -2,7 +2,8 @@
 
 Nur nach Freigabe und erfolgreicher [TEST-Abnahme](../edge/TEST.md).
 Keine automatische Umschaltung. Alle Compose-Befehle aus infra/paseo.
-Ein Agent, keine parallelen Builds, kein Docker-Socket, keine Host-Checkouts.
+Ein langlebiger Agentenserver je Anbieter, keine parallelen Builds,
+kein Docker-Socket, keine Host-Checkouts.
 Home und Workspace sind persistente projektgebundene Docker-Volumes.
 Docker-Admins können alle darin enthaltenen Zugangsdaten lesen.
 
@@ -81,18 +82,27 @@ Für erneuten Start nach Freigabe und Kapazitätsprüfung wieder up wie oben.
 Für vollständigen Container-Rückbau nur hier docker compose down ohne -v.
 Volumes bleiben bestehen. Keine Prune-Befehle. Edge-Fix unabhängig behalten.
 
-## Nur ein aktiver Auftrag
+## Agentensperren und Ressourcen
 
-Nur einen Chat aktiv halten, zuerst ausschließlich Codex anmelden. Keine
-parallelen Tasks, Subagenten oder Automationen. Der PATH-Wrapper serialisiert
-CLI-Starts über flock (Exit 75 bei Belegung). Versionsabfragen bleiben möglich.
-Ein noch offener Provider-Server kann die Sperre halten. Vor Anbieterwechsel
-Sitzung beenden und bei Bedarf nur Paseo neu starten. Mehrere Aufgaben in
-demselben Serverprozess oder direkte Binärpfade sind damit nicht blockiert.
-Keine Garantie für ein globales Sitzungslimit. Kein externer Agentendienst nötig.
-Bei Exit 137 zuerst OOMKilled und Kernel-Logs prüfen, keine automatische
-Limiterhöhung. Messwerte im Leerlauf und während eines einzelnen Auftrags
-mit docker stats --no-stream und docker system df protokollieren.
+Der PATH-Wrapper `/opt/pilot/agent` serialisiert CLI-Starts je Anbieter über
+eine eigene `flock`-Datei `/tmp/paseo-agent-<name>.lock` (Exit 75 bei Belegung).
+Ein langlebiger Server eines Anbieters blockiert damit keinen anderen Anbieter:
+OpenCode kann als Koordinator einen Codex-Subagenten starten, ohne dass die
+laufende OpenCode-Sitzung den Codex-App-Server am Start hindert. Innerhalb
+eines Anbieters bleibt es bei einem Server- oder CLI-Prozess; Versions- und
+Hilfsabfragen umgehen die Sperre weiterhin.
+
+Es gibt weiterhin keine globale Sitzungsgarantie. Mehrere Aufgaben im selben
+Serverprozess, mehrere Anbieter gleichzeitig oder direkte Binärpfade sind nicht
+durch den Wrapper begrenzt. Die übrigen Ressourcengrenzen des Containers
+bleiben unverändert: 1 CPU und 256 Prozesse; der Speicher ist auf 1536 MiB RAM
+und 2048 MiB Memory+Swap begrenzt. Da sich alle Agenten diese Grenzen teilen,
+nur bewusst benötigte Subagenten starten und keine
+unnötigen parallelen Tasks oder Automationen ausführen. Kein externer
+Agentendienst nötig. Bei Exit 137 zuerst OOMKilled und Kernel-Logs prüfen,
+keine automatische Limiterhöhung. Messwerte im Leerlauf und während eines
+Auftrags mit `docker stats --no-stream` und `docker system df` protokollieren.
+Die Sperrlogik wird mit `sh infra/paseo/test-agent-lock.sh` getestet.
 
 Windows Desktop und iOS/Android über manuelle direkte Verbindung zur
 OPS_IP:6767 mit Passwort. Kein Pairing über Relay. SSH für Pis, nicht als
