@@ -44,7 +44,7 @@ Danach erneut ./preflight.sh und erst bei ausreichender Reserve:
 Bei Fehler sofort wie unten zurückschalten. Keine Automatik nach Reboot.
 Das Image startet als root nur für die Route und nftables im eigenen
 Namespace. gosu startet das offizielle Entrypoint-Skript als paseo.
-Kein Host-Port, kein Relay, keine Web-UI. Native Apps mit OPS_IP:6767
+Kein Host-Port und kein Relay. Die integrierte Web-UI ist für den getrennt freizugebenden HTTPS-Edge-Weg aktiviert. Native Apps über private Verbindung mit OPS_IP:6767
 und Passwort verbinden. Falsches Passwort, fremden Peer und Verbindung
 ohne VPN negativ testen. Ohne Authelia-Redirect Zugriff auf TEST prüfen.
 Bei späterem TEST-Start siehe unten.
@@ -104,6 +104,56 @@ Mobiltransport. Home Assistant zunächst per Git oder freigegebenem SSH-Ziel.
 Weitere CLIs ins Dockerfile aufnehmen und ggf. in den Wrapper eintragen.
 
 Siehe [WebSSH](WEBSSH.md) und [Migration](MIGRATION.md).
+
+## Optionale öffentliche HTTPS-Weboberfläche (separater PR)
+
+Die integrierte Paseo-Weboberfläche wird über `PASEO_WEB_UI_ENABLED=true`
+aktiviert. Das normale Agenten-API und WebSocket benötigen weiterhin das
+separate Paseo-Passwort. Öffentlich wird **nur** der vorhandene Edge-Nginx auf
+443 betrieben; kein Host-Port 6767 und kein Paseo-Relay.
+
+Der vorbereitete, **nicht aktivierte** VHost liegt unter
+`../edge/nginx/vhosts-available/paseo.jokley.at.conf`. Er verwendet HTTPS,
+Authelia und WebSocket-Forwarding zu `172.30.90.10:6767`.
+Die Container-Firewall akzeptiert dafür ausschließlich die Edge-Quell-IP
+`172.30.90.4` aus ops-net. Zusätzliche private WireGuard-Clients in
+`CLIENTS` bleiben optional. `PIS` enthält nur ausdrücklich freigegebene
+Pi-IP-Adressen und steuert ausgehendes SSH; keine Zugriffsfreigabe für PROD.
+
+Vor dem Aktivieren auf dem Hetzner-Host **zwingend**:
+
+1. In `ops-net` sicherstellen, dass Edge exakt `172.30.90.4` verwendet und
+   die reservierte Paseo-IP `172.30.90.10` noch frei ist. Diese Werte ändern
+   sich bei späterem Container-Recreate unter Umständen. Wenn abweichend:
+   **nicht freigeben**, Konfiguration erst anpassen.
+2. DNS `paseo.jokley.at` auf den vorhandenen Edge prüfen, Zertifikat dafür
+   mit dem bestehenden Certbot-/ACME-Verfahren ausstellen. Kein Zertifikat und
+   keine Zugangsdaten in Git speichern.
+3. Authelia-Zugriffsregel für `paseo.jokley.at` ausdrücklich prüfen:
+   **deny by default** bis zur autorisierten Freigabe. Ein unbekannter Host
+   darf nicht versehentlich durch eine allgemeine Domain-Regel erlaubt werden.
+4. Compose-Syntax und Paseo-`start.sh` (einschließlich nftables)
+   prüfen; ARM64-Build und `./preflight.sh` erfolgreich absolvieren.
+   Das bisher nötige eigene Passwort mit mindestens 20 Zeichen unter
+   `/etc/infra-paseo/password` (0600) bereitstellen.
+5. Erst nach gültigem Zertifikat und erfolgreicher Kontrolle einen relativen
+   Symlink von `vhosts-enabled/paseo.jokley.at.conf` auf
+   `../vhosts-available/paseo.jokley.at.conf` anlegen. Nginx mit
+   `nginx -t` validieren, dann gezielt reloaden. Andere VHosts unangetastet.
+6. Im Browser **mit und ohne** Authelia-Sitzung prüfen: Nicht angemeldet
+   darf keine Agenten-API/WebSocket öffnen. Mit Anmeldung folgt das separate
+   Paseo-Passwort. WebSocket, längere Sessions, Upload und HTTPS-Header
+   gegenprüfen; insbesondere `wss://` statt `ws://`.
+7. Native Smartphone-App **separat testen**. Der Authelia-Cookie-/Redirect-
+   Ablauf kann eine native Paseo-Verbindung behindern; keine Umgehung durch
+   Abschalten von Authelia oder Passwortschutz. Browser ist der primäre
+   öffentliche Zugriffsweg.
+
+Kein Autostart-/Deployment-Umbau. Bei Fehler: VHost-Symlink deaktivieren,
+`nginx -t` und reload; Paseo wieder stoppen. Keine PROD-Änderungen.
+Die Edge-Freigabe ersetzt keine vollständige Sicherheitsisolation: Agents
+können die im Container vorhandenen Zugänge nutzen; nur vertrauenswürdige
+Repositories und projektbeschränkte Zugangsdaten bereitstellen.
 
 ## Einzelbetrieb nach Einrichtung
 

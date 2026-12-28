@@ -29,6 +29,11 @@ for peer in $CLIENTS $PIS; do
   valid_ip "$peer"
   [[ $peer == 100.64.0.* ]]
 done
+# Optional private clients; public HTTPS enters only via the verified Edge ops-net IP.
+client_input_rule=""
+if [[ -n ${CLIENTS//[[:space:]]/} ]]; then
+  client_input_rule="ip saddr { ${CLIENTS// /,} } ip daddr $OPS_IP tcp dport 6767 accept"
+fi
 # Namespace-local only. Fail closed if netfilter is unavailable.
 nft -f - <<RULES
 add table inet paseo
@@ -39,7 +44,8 @@ table inet paseo {
   type filter hook input priority filter; policy drop;
   iifname "lo" accept
   ct state established,related accept
-  ip saddr { ${CLIENTS// /,} } ip daddr $OPS_IP tcp dport 6767 accept
+  ip saddr 172.30.90.4 ip daddr $OPS_IP tcp dport 6767 accept
+  $client_input_rule
  }
  chain output {
   type filter hook output priority filter; policy drop;

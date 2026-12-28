@@ -17,10 +17,11 @@ services:
     environment:
       PASEO_RELAY_ENABLED: "false"
       PASEO_GIT_MAX_PROCESS_CONCURRENCY: "1"
-      PASEO_WEB_UI_ENABLED: "false"
+      PASEO_WEB_UI_ENABLED: "true"
+      PASEO_TRUSTED_PROXIES: "loopback,172.30.90.4"
       PASEO_LISTEN: "0.0.0.0:6767"
       OPS_IP: ${OPS_IP:?Choose unused ops-net address}
-      CLIENTS: ${CLIENTS:?Set PC and phone VPN IPs}
+      CLIENTS: ${CLIENTS-}  # Optional private WireGuard clients; HTTPS proxy is separate
       PIS: ${PIS:?Set permitted SSH targets}
     secrets: [password]
     volumes:
