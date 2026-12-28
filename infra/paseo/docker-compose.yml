@@ -18,6 +18,7 @@ services:
       PASEO_RELAY_ENABLED: "false"
       PASEO_GIT_MAX_PROCESS_CONCURRENCY: "1"
       PASEO_WEB_UI_ENABLED: "true"
+      PASEO_HOSTNAMES: "paseo.jokley.at"
       PASEO_TRUSTED_PROXIES: "loopback,172.30.90.4"
       PASEO_LISTEN: "0.0.0.0:6767"
       OPS_IP: ${OPS_IP:?Choose unused ops-net address}
