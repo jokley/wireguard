@@ -8,8 +8,8 @@ services:
     platform: linux/arm64
     restart: "no"
     cpus: 1.0
-    mem_limit: 1g
-    memswap_limit: 1g
+    mem_limit: 1536m
+    memswap_limit: 2048m
     pids_limit: 256
     cap_drop: [ALL]
     cap_add: [NET_ADMIN, SETUID, SETGID]
