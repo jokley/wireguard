@@ -1,0 +1,8 @@
+#!/bin/sh
+# Serialize normal CLI starts. Leave discovery probes available.
+set -eu
+real="/usr/local/bin/${0##*/}"
+case "${1:-}" in
+  --version|-V|--help|-h) exec "$real" "$@" ;;
+esac
+exec flock -n -E 75 -F /tmp/paseo-agent.lock "$real" "$@"

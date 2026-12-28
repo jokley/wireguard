@@ -81,7 +81,7 @@ separate Legacy-Hilfsskript kann initiale Zertifikate per Webroot ausstellen,
 erzeugt dafür temporäre Zertifikate und lädt Nginx neu; dieser invasive Ablauf
 wird nicht in den neuen Stack kopiert oder ausgeführt.
 
-Es gibt keinen expliziten Resolver und keine benutzerdefinierten Access-/Error-
+Code und Incoming TEST nutzen Docker-DNS (127.0.0.11, 10 s) zur Anfragezeit. Es gibt keine benutzerdefinierten Access-/Error-
 Logpfade. Nginx nutzt seine Standardlogs. HTTP wird grundsätzlich auf HTTPS
 umgeleitet, außer `/.well-known/acme-challenge/`, das aus dem Certbot-Webroot
 bedient wird.
